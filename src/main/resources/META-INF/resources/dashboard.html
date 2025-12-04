@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School App - Verwaltungssystem</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .user-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .user-badge.admin {
+            background: #28a745;
+        }
+
+        .user-badge.user {
+            background: #17a2b8;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        .login-screen.active {
+            display: flex;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-box h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+            border: none;
+            padding: 0;
+        }
+
+        .login-box .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .login-box .form-group {
+            text-align: left;
+        }
+
+        .login-box .error-text {
+            color: #dc3545;
+            font-size: 0.9em;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .login-box .error-text.show {
+            display: block;
+        }
+
+        .login-box button {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .login-info {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        .login-info strong {
+            color: #667eea;
+        }
+
+        /* User Badge im Header */
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-badge .username {
+            font-weight: 600;
+            color: white;
+        }
+
+        .user-badge .role-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .user-badge .role-badge.admin {
+            background: #28a745;
+            color: white;
+        }
+
+        .user-badge .role-badge.user {
+            background: #ffc107;
+            color: #333;
+        }
+
+        /* Admin-only elements - CSS-basiert */
+        body.role-user .admin-only {
+            display: none !important;
+        }
+
+        body.role-admin table.admin-only {
+            display: table !important;
+        }
+
+        body.role-admin div.admin-only {
+            display: block !important;
+        }
+
+        body.role-admin h3.admin-only {
+            display: block !important;
+        }
+
+        /* Hide nav items for users */
+        body.role-user .nav-admin-only {
+            display: none !important;
+        }
+
+        /* User info text nur für normale User */
+        .user-info-text {
+            display: none;
+        }
+
+        body.role-user .user-info-text {
+            display: block !important;
+        }
+
+        .content-wrapper {
+            display: flex;
+            min-height: 600px;
+        }
+
+        nav {
+            width: 250px;
+            background: #f8f9fa;
+            border-right: 2px solid #e9ecef;
+            padding: 20px 0;
+        }
+
+        nav a {
+            display: block;
+            padding: 15px 25px;
+            color: #333;
+            text-decoration: none;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        nav a:hover, nav a.active {
+            background: #e9ecef;
+            border-left-color: #667eea;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            max-height: 800px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 2em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+            background-color: #fff;
+        }
+
+        input[type="text"], input[type="email"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .modal input, .modal select, .modal textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            background-color: #fff;
+            cursor: text;
+        }
+
+        .modal input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .data-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .data-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-buttons button {
+            padding: 8px 12px;
+            font-size: 0.9em;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.2em;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        /* Validierungsstyles */
+        .form-group.error input {
+            border-color: #dc3545;
+            background-color: #fff5f5;
+        }
+
+        .form-group .error-message {
+            color: #dc3545;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group.error .error-message {
+            display: block;
+        }
+
+        input:invalid:not(:placeholder-shown) {
+            border-color: #ffc107;
+        }
+
+        /* Suchfeld-Styles */
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .search-box input {
+            flex: 1;
+            max-width: 400px;
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .search-box .search-icon {
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        /* Snackbar/Undo Styles */
+        .snackbar {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #333;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            z-index: 2000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .snackbar.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .snackbar .message {
+            flex: 1;
+        }
+
+        .snackbar .undo-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .snackbar .undo-btn:hover {
+            background: #5a6fd6;
+        }
+
+        .snackbar .countdown {
+            font-size: 0.9em;
+            opacity: 0.7;
+            min-width: 25px;
+            text-align: center;
+        }
+
+        /* Pagination Styles */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+        }
+
+        .pagination button {
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #667eea;
+            color: white;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .pagination .page-info {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .items-per-page {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .items-per-page select {
+            padding: 8px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+            color: #666;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+            margin: 0;
+            font-size: 1.8em;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+
+            nav {
+                width: 100%;
+                border-right: none;
+                border-bottom: 2px solid #e9ecef;
+                display: flex;
+                overflow-x: auto;
+            }
+
+            nav a {
+                min-width: 150px;
+                text-align: center;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen active">
+        <div class="login-box">
+            <h2>🔐 Anmeldung</h2>
+            <p class="subtitle">Bitte melden Sie sich an</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Benutzername</label>
+                    <input type="text" id="loginUsername" required placeholder="Benutzername eingeben">
+                </div>
+                <div class="form-group">
+                    <label>Passwort</label>
+                    <input type="password" id="loginPassword" required placeholder="Passwort eingeben">
+                </div>
+                <p id="loginError" class="error-text">Ungültiger Benutzername oder Passwort</p>
+                <button type="submit" class="btn-primary">Anmelden</button>
+            </form>
+            <div class="login-info">
+                <p><strong>Admin:</strong> admin / admin123</p>
+                <p><strong>User:</strong> user / user123</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="appContainer" class="container" style="display: none;">
+        <header>
+            <h1>📚 School App</h1>
+            <p>Verwaltungssystem für Schule, Lehrkräfte und Personal</p>
+            <div class="user-info">
+                <span id="userBadge" class="user-badge"></span>
+                <button class="logout-btn" onclick="logout()">🚪 Abmelden</button>
+            </div>
+        </header>
+
+        <div class="content-wrapper">
+            <nav>
+                <a class="nav-link active" onclick="showSection('dashboard')">📊 Dashboard</a>
+                <a class="nav-link nav-admin-only" onclick="showSection('students')">👨‍🎓 Studenten</a>
+                <a class="nav-link nav-admin-only" onclick="showSection('teachers')">👩‍🏫 Lehrer</a>
+                <a class="nav-link nav-admin-only" onclick="showSection('staff')">👔 Personal</a>
+                <a class="nav-link" onclick="showSection('addNew')" style="display:none;" id="navAddNew">➕ Neu hinzufügen</a>
+            </nav>
+
+            <div class="main-content">
+                <div id="alert" class="alert"></div>
+
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="section active">
+                    <h2>Dashboard</h2>
+                    <div class="admin-only" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;" id="dashboardStats">
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 8px; text-align: center;">
+                            <h3 id="studentCount">0</h3>
+                            <p>Studenten</p>
+                        </div>
+                        <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 20px; border-radius: 8px; text-align: center;">
+                            <h3 id="teacherCount">0</h3>
+                            <p>Lehrer</p>
+                        </div>
+                        <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 20px; border-radius: 8px; text-align: center;">
+                            <h3 id="staffCount">0</h3>
+                            <p>Personal</p>
+                        </div>
+                    </div>
+                    <p>Willkommen im Verwaltungssystem der School App. Nutze das Menü, um Studenten, Lehrer und Personal zu verwalten.</p>
+                </div>
+
+                <!-- Students Section -->
+                <div id="students" class="section">
+                    <h2>👨‍🎓 Studenten verwalten</h2>
+
+                    <div class="form-section">
+                        <h3>Neuen Studenten hinzufügen</h3>
+                        <form id="studentForm" novalidate>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Name *</label>
+                                    <input type="text" id="studentName" required placeholder="Name eingeben">
+                                    <span class="error-message">Name ist erforderlich</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" id="studentEmail" placeholder="email@example.com">
+                                    <span class="error-message">Bitte gültige E-Mail eingeben</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Klasse</label>
+                                <input type="text" id="studentKlasse" placeholder="z.B. 10A">
+                            </div>
+                            <div class="button-group">
+                                <button type="submit" class="btn-primary">➕ Studenten hinzufügen</button>
+                                <button type="reset" class="btn-secondary">🔄 Zurücksetzen</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <h3 class="admin-only">Studenten-Liste</h3>
+                    <div class="search-box admin-only">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="studentSearch" placeholder="Studenten suchen (Name, Email, Klasse)..." oninput="filterStudents()">
+                    </div>
+                    <div class="items-per-page admin-only">
+                        <label>Einträge pro Seite:</label>
+                        <select id="studentPerPage" onchange="changePerPage('students')">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
+                    <table id="studentTable" class="data-table admin-only">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Klasse</th>
+                                <th>Aktionen</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="studentPagination" class="pagination admin-only"></div>
+                    <p class="user-info-text" style="display: none; color: #666; padding: 15px; background: #f5f5f5; border-radius: 8px; margin-top: 10px;">
+                        ℹ️ Als Benutzer können Sie neue Studenten hinzufügen. Die Liste ist nur für Administratoren sichtbar.
+                    </p>
+                </div>
+
+                <!-- Teachers Section -->
+                <div id="teachers" class="section">
+                    <h2>👩‍🏫 Lehrer verwalten</h2>
+
+                    <div class="form-section">
+                        <h3>Neuen Lehrer hinzufügen</h3>
+                        <form id="teacherForm" novalidate>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Name *</label>
+                                    <input type="text" id="teacherName" required placeholder="Name eingeben">
+                                    <span class="error-message">Name ist erforderlich</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" id="teacherEmail" placeholder="email@example.com">
+                                    <span class="error-message">Bitte gültige E-Mail eingeben</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Fach</label>
+                                <input type="text" id="teacherSubject" placeholder="z.B. Mathematik">
+                            </div>
+                            <div class="button-group">
+                                <button type="submit" class="btn-primary">➕ Lehrer hinzufügen</button>
+                                <button type="reset" class="btn-secondary">🔄 Zurücksetzen</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <h3 class="admin-only">Lehrer-Liste</h3>
+                    <div class="search-box admin-only">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="teacherSearch" placeholder="Lehrer suchen (Name, Email, Fach)..." oninput="filterTeachers()">
+                    </div>
+                    <div class="items-per-page admin-only">
+                        <label>Einträge pro Seite:</label>
+                        <select id="teacherPerPage" onchange="changePerPage('teachers')">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
+                    <table id="teacherTable" class="data-table admin-only">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Fach</th>
+                                <th>Aktionen</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="teacherPagination" class="pagination admin-only"></div>
+                    <p class="user-info-text" style="display: none; color: #666; padding: 15px; background: #f5f5f5; border-radius: 8px; margin-top: 10px;">
+                        ℹ️ Als Benutzer können Sie neue Lehrer hinzufügen. Die Liste ist nur für Administratoren sichtbar.
+                    </p>
+                </div>
+
+                <!-- Staff Section -->
+                <div id="staff" class="section">
+                    <h2>👔 Personal verwalten</h2>
+
+                    <div class="form-section">
+                        <h3>Neues Personal hinzufügen</h3>
+                        <form id="staffForm" novalidate>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Name *</label>
+                                    <input type="text" id="staffName" required placeholder="Name eingeben">
+                                    <span class="error-message">Name ist erforderlich</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" id="staffEmail" placeholder="email@example.com">
+                                    <span class="error-message">Bitte gültige E-Mail eingeben</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Position</label>
+                                <input type="text" id="staffRole" placeholder="z.B. Schulleiter">
+                            </div>
+                            <div class="button-group">
+                                <button type="submit" class="btn-primary">➕ Personal hinzufügen</button>
+                                <button type="reset" class="btn-secondary">🔄 Zurücksetzen</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <h3 class="admin-only">Personal-Liste</h3>
+                    <div class="search-box admin-only">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="staffSearch" placeholder="Personal suchen (Name, Email, Position)..." oninput="filterStaff()">
+                    </div>
+                    <div class="items-per-page admin-only">
+                        <label>Einträge pro Seite:</label>
+                        <select id="staffPerPage" onchange="changePerPage('staff')">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
+                    <table id="staffTable" class="data-table admin-only">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Position</th>
+                                <th>Aktionen</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="staffPagination" class="pagination admin-only"></div>
+                    <p class="user-info-text" style="display: none; color: #666; padding: 15px; background: #f5f5f5; border-radius: 8px; margin-top: 10px;">
+                        ℹ️ Als Benutzer können Sie neues Personal hinzufügen. Die Liste ist nur für Administratoren sichtbar.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2025 School App | REST API: http://localhost:8082</p>
+        </footer>
+    </div>
+
+    <!-- Edit Modal für Studenten -->
+    <div id="editStudentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Studenten bearbeiten</h2>
+            </div>
+            <form id="editStudentForm">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" id="editStudentName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="editStudentEmail">
+                </div>
+                <div class="form-group">
+                    <label>Klasse</label>
+                    <input type="text" id="editStudentKlasse">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeEditModal('Student')">Abbrechen</button>
+                    <button type="submit" class="btn-primary">Speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Modal für Lehrer -->
+    <div id="editTeacherModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Lehrer bearbeiten</h2>
+            </div>
+            <form id="editTeacherForm">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" id="editTeacherName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="editTeacherEmail">
+                </div>
+                <div class="form-group">
+                    <label>Fach</label>
+                    <input type="text" id="editTeacherSubject">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeEditModal('Teacher')">Abbrechen</button>
+                    <button type="submit" class="btn-primary">Speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Modal für Personal -->
+    <div id="editStaffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Personal bearbeiten</h2>
+            </div>
+            <form id="editStaffForm">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" id="editStaffName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="editStaffEmail">
+                </div>
+                <div class="form-group">
+                    <label>Position</label>
+                    <input type="text" id="editStaffRole">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeEditModal('Staff')">Abbrechen</button>
+                    <button type="submit" class="btn-primary">Speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteConfirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚠️ Löschen bestätigen</h2>
+            </div>
+            <p id="deleteMessage" style="margin-bottom: 20px; font-size: 1.1em; color: #333;"></p>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="cancelDelete()">Abbrechen</button>
+                <button type="button" class="btn-danger" onclick="confirmDelete()">Ja, löschen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Undo Snackbar -->
+    <div id="snackbar" class="snackbar">
+        <span class="message" id="snackbarMessage">Eintrag gelöscht</span>
+        <span class="countdown" id="snackbarCountdown">5</span>
+        <button class="undo-btn" onclick="undoDelete()">↩️ Rückgängig</button>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8082';
+        let deleteData = { id: null, type: null };
+        
+        // Datenspeicher für Suche
+        let allStudents = [];
+        let allTeachers = [];
+        let allStaff = [];
+
+        // Undo-Daten
+        let undoData = null;
+        let undoTimeout = null;
+        let countdownInterval = null;
+
+        // Pagination-Einstellungen
+        const paginationState = {
+            students: { page: 1, perPage: 10 },
+            teachers: { page: 1, perPage: 10 },
+            staff: { page: 1, perPage: 10 }
+        };
+
+        // ========== LOGIN/LOGOUT SYSTEM ==========
+        let currentUser = null;
+
+        function checkAuth() {
+            const savedUser = localStorage.getItem('schoolAppUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showApp();
+            } else {
+                showLogin();
+            }
+        }
+
+        // Feste Benutzer-Credentials
+        const USERS = {
+            'admin': { password: 'admin123', role: 'admin' },
+            'user': { password: 'user123', role: 'user' }
+        };
+
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorElement = document.getElementById('loginError');
+            
+            // Fehler zurücksetzen
+            errorElement.style.display = 'none';
+            
+            if (!username || !password) {
+                errorElement.textContent = 'Bitte alle Felder ausfüllen';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            // Credentials prüfen
+            const user = USERS[username.toLowerCase()];
+            if (!user || user.password !== password) {
+                errorElement.textContent = 'Ungültiger Benutzername oder Passwort';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            currentUser = {
+                username: username,
+                role: user.role,
+                loginTime: new Date().toISOString()
+            };
+            
+            localStorage.setItem('schoolAppUser', JSON.stringify(currentUser));
+            showApp();
+            showAlert(`Willkommen, ${username}!`, 'success');
+        }
+
+        function logout() {
+            localStorage.removeItem('schoolAppUser');
+            currentUser = null;
+            showLogin();
+        }
+
+        function showLogin() {
+            document.getElementById('loginScreen').classList.add('active');
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        function showApp() {
+            document.getElementById('loginScreen').classList.remove('active');
+            document.getElementById('appContainer').style.display = 'block';
+            
+            // Body-Klasse für Rolle setzen (für CSS-basierte Navigation)
+            document.body.classList.remove('role-admin', 'role-user');
+            document.body.classList.add('role-' + currentUser.role);
+            
+            // User-Info aktualisieren (userBadge im Header)
+            const userBadge = document.getElementById('userBadge');
+            if (userBadge) {
+                const roleText = currentUser.role === 'admin' ? 'Admin' : 'User';
+                const roleClass = currentUser.role === 'admin' ? 'admin' : 'user';
+                userBadge.innerHTML = `<span class="username">${currentUser.username}</span> <span class="role-badge ${roleClass}">${roleText}</span>`;
+            }
+            
+            // Admin-Only Elemente anzeigen/verstecken
+            updateAdminVisibility();
+            
+            // Dashboard und Daten laden
+            loadDashboard();
+            loadStudents();
+            loadTeachers();
+            loadStaff();
+        }
+
+        function updateAdminVisibility() {
+            // CSS kümmert sich um die Sichtbarkeit basierend auf body.role-admin/role-user
+            // Diese Funktion ist jetzt nur noch für zusätzliche Logik
+            console.log('User role:', currentUser ? currentUser.role : 'none');
+            console.log('Body classes:', document.body.className);
+        }
+
+        function isAdmin() {
+            return currentUser && currentUser.role === 'admin';
+        }
+
+        // Login-Form Event-Listener
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            login();
+        });
+
+        // ========== VALIDIERUNG ==========
+        function validateEmail(email) {
+            if (!email) return true; // Email ist optional
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return regex.test(email);
+        }
+
+        function validateForm(formId) {
+            const form = document.getElementById(formId);
+            let isValid = true;
+            
+            // Reset alle Fehler
+            form.querySelectorAll('.form-group').forEach(group => {
+                group.classList.remove('error');
+            });
+            
+            // Name validieren (required)
+            const nameInput = form.querySelector('input[type="text"][required]');
+            if (nameInput && !nameInput.value.trim()) {
+                nameInput.closest('.form-group').classList.add('error');
+                isValid = false;
+            }
+            
+            // Email validieren (optional, aber Format prüfen)
+            const emailInput = form.querySelector('input[type="email"]');
+            if (emailInput && emailInput.value && !validateEmail(emailInput.value)) {
+                emailInput.closest('.form-group').classList.add('error');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        function clearValidationErrors(formId) {
+            const form = document.getElementById(formId);
+            form.querySelectorAll('.form-group').forEach(group => {
+                group.classList.remove('error');
+            });
+        }
+
+        // ========== SUCHFUNKTIONEN ==========
+        function filterStudents() {
+            const searchTerm = document.getElementById('studentSearch').value.toLowerCase();
+            const filtered = allStudents.filter(s => 
+                s.name.toLowerCase().includes(searchTerm) ||
+                (s.email && s.email.toLowerCase().includes(searchTerm)) ||
+                (s.klasse && s.klasse.toLowerCase().includes(searchTerm))
+            );
+            renderStudentTable(filtered, searchTerm);
+        }
+
+        function filterTeachers() {
+            const searchTerm = document.getElementById('teacherSearch').value.toLowerCase();
+            const filtered = allTeachers.filter(t => 
+                t.name.toLowerCase().includes(searchTerm) ||
+                (t.email && t.email.toLowerCase().includes(searchTerm)) ||
+                (t.subject && t.subject.toLowerCase().includes(searchTerm))
+            );
+            renderTeacherTable(filtered, searchTerm);
+        }
+
+        function filterStaff() {
+            const searchTerm = document.getElementById('staffSearch').value.toLowerCase();
+            const filtered = allStaff.filter(s => 
+                s.name.toLowerCase().includes(searchTerm) ||
+                (s.email && s.email.toLowerCase().includes(searchTerm)) ||
+                (s.role && s.role.toLowerCase().includes(searchTerm))
+            );
+            renderStaffTable(filtered, searchTerm);
+        }
+
+        function highlightText(text, searchTerm) {
+            if (!searchTerm || !text) return text || '-';
+            const regex = new RegExp(`(${searchTerm})`, 'gi');
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        // Modal Funktionen
+        function closeEditModal(type) {
+            document.getElementById(`edit${type}Modal`).classList.remove('active');
+        }
+
+        // Delete Modal
+        function openDeleteConfirm(id, name, type) {
+            deleteData.id = id;
+            deleteData.type = type;
+            deleteData.name = name;
+            document.getElementById('deleteMessage').textContent = `Möchtest du "${name}" wirklich löschen?`;
+            document.getElementById('deleteConfirmModal').classList.add('active');
+        }
+
+        function cancelDelete() {
+            document.getElementById('deleteConfirmModal').classList.remove('active');
+            deleteData = { id: null, type: null, name: null };
+        }
+
+        async function confirmDelete() {
+            const { id, type, name } = deleteData;
+            const endpoint = type.toLowerCase() + 's';
+            
+            // Finde das zu löschende Objekt für Undo
+            let deletedItem = null;
+            if (type === 'Student') deletedItem = allStudents.find(s => s.id === id);
+            else if (type === 'Teacher') deletedItem = allTeachers.find(t => t.id === id);
+            else if (type === 'Staff') deletedItem = allStaff.find(s => s.id === id);
+            
+            try {
+                await fetch(`${API_URL}/${endpoint}/${id}`, { method: 'DELETE' });
+                document.getElementById('deleteConfirmModal').classList.remove('active');
+                
+                // Speichere für Undo
+                undoData = { item: deletedItem, type: type, endpoint: endpoint };
+                showSnackbar(`"${name}" wurde gelöscht`);
+                
+                if (type === 'Student') loadStudents();
+                else if (type === 'Teacher') loadTeachers();
+                else if (type === 'Staff') loadStaff();
+                
+                deleteData = { id: null, type: null, name: null };
+            } catch (err) {
+                showAlert('Fehler beim Löschen!', 'error');
+            }
+        }
+
+        // ========== UNDO/SNACKBAR ==========
+        function showSnackbar(message) {
+            // Alte Timer löschen
+            if (undoTimeout) clearTimeout(undoTimeout);
+            if (countdownInterval) clearInterval(countdownInterval);
+            
+            const snackbar = document.getElementById('snackbar');
+            document.getElementById('snackbarMessage').textContent = message;
+            
+            let countdown = 5;
+            document.getElementById('snackbarCountdown').textContent = countdown;
+            snackbar.classList.add('show');
+            
+            // Countdown
+            countdownInterval = setInterval(() => {
+                countdown--;
+                document.getElementById('snackbarCountdown').textContent = countdown;
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                }
+            }, 1000);
+            
+            // Auto-hide nach 5 Sekunden
+            undoTimeout = setTimeout(() => {
+                hideSnackbar();
+                undoData = null;
+            }, 5000);
+        }
+
+        function hideSnackbar() {
+            document.getElementById('snackbar').classList.remove('show');
+            if (countdownInterval) clearInterval(countdownInterval);
+            if (undoTimeout) clearTimeout(undoTimeout);
+        }
+
+        async function undoDelete() {
+            if (!undoData) return;
+            
+            const { item, type, endpoint } = undoData;
+            
+            try {
+                // Erstelle den Eintrag neu (ohne ID, wird vom Server generiert)
+                const newItem = { ...item };
+                delete newItem.id;
+                
+                await fetch(`${API_URL}/${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newItem)
+                });
+                
+                hideSnackbar();
+                showAlert(`"${item.name}" wiederhergestellt!`);
+                
+                if (type === 'Student') loadStudents();
+                else if (type === 'Teacher') loadTeachers();
+                else if (type === 'Staff') loadStaff();
+                
+                undoData = null;
+            } catch (err) {
+                showAlert('Fehler beim Wiederherstellen!', 'error');
+            }
+        }
+
+        // Schließe Modal wenn außerhalb geklickt wird
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        // Verhindere Schließen wenn auf Modal-Content geklickt wird
+        document.querySelectorAll('.modal-content').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+        });
+
+        // Show/Hide Sections
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            if (sectionId === 'students') loadStudents();
+            if (sectionId === 'teachers') loadTeachers();
+            if (sectionId === 'staff') loadStaff();
+            if (sectionId === 'dashboard') loadDashboard();
+        }
+
+        // Show Alert
+        function showAlert(message, type = 'success') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert ${type}`;
+            setTimeout(() => alert.className = 'alert', 5000);
+        }
+
+        // ========== STUDENTS ==========
+        document.getElementById('studentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Validierung
+            if (!validateForm('studentForm')) {
+                showAlert('Bitte korrigiere die Eingaben!', 'error');
+                return;
+            }
+            
+            const student = {
+                name: document.getElementById('studentName').value.trim(),
+                email: document.getElementById('studentEmail').value.trim(),
+                klasse: document.getElementById('studentKlasse').value.trim()
+            };
+            
+            try {
+                const res = await fetch(`${API_URL}/students`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(student)
+                });
+                if (res.ok) {
+                    showAlert('Studenten erfolgreich hinzugefügt!');
+                    document.getElementById('studentForm').reset();
+                    clearValidationErrors('studentForm');
+                    loadStudents();
+                }
+            } catch (err) {
+                showAlert('Fehler beim Hinzufügen!', 'error');
+            }
+        });
+
+        async function loadStudents() {
+            try {
+                const res = await fetch(`${API_URL}/students`);
+                allStudents = await res.json();
+                paginationState.students.page = 1;
+                renderStudentTable(allStudents);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderStudentTable(students, searchTerm = '') {
+            const { page, perPage } = paginationState.students;
+            const totalPages = Math.ceil(students.length / perPage);
+            const start = (page - 1) * perPage;
+            const end = start + perPage;
+            const paginatedStudents = students.slice(start, end);
+            
+            const tbody = document.querySelector('#studentTable tbody');
+            tbody.innerHTML = '';
+            
+            if (students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-message">Keine Studenten gefunden</td></tr>';
+                renderPagination('student', 0, 0);
+                return;
+            }
+            
+            paginatedStudents.forEach(s => {
+                const name = highlightText(s.name, searchTerm);
+                const email = highlightText(s.email, searchTerm);
+                const klasse = highlightText(s.klasse, searchTerm);
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${s.id}</td>
+                        <td>${name}</td>
+                        <td>${email}</td>
+                        <td>${klasse}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-warning" onclick="editStudent(${s.id}, '${s.name || ''}', '${s.email || ''}', '${s.klasse || ''}')">✏️ Bearbeiten</button>
+                                <button class="btn-danger" onclick="openDeleteConfirm(${s.id}, '${s.name}', 'Student')">🗑️ Löschen</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            renderPagination('student', page, totalPages, students.length);
+        }
+
+        function editStudent(id, name, email, klasse) {
+            document.getElementById('editStudentName').value = name;
+            document.getElementById('editStudentEmail').value = email || '';
+            document.getElementById('editStudentKlasse').value = klasse || '';
+            document.getElementById('editStudentModal').classList.add('active');
+            
+            // Speichere die ID für das Form-Submit
+            document.getElementById('editStudentForm').onsubmit = async (e) => {
+                e.preventDefault();
+                const updated = {
+                    name: document.getElementById('editStudentName').value,
+                    email: document.getElementById('editStudentEmail').value,
+                    klasse: document.getElementById('editStudentKlasse').value
+                };
+                
+                try {
+                    await fetch(`${API_URL}/students/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(updated)
+                    });
+                    showAlert('Studenten aktualisiert!');
+                    closeEditModal('Student');
+                    loadStudents();
+                } catch (err) {
+                    showAlert('Fehler beim Aktualisieren!', 'error');
+                }
+            };
+        }
+
+        // deleteStudent entfernt - nutze openDeleteConfirm stattdessen
+
+        // ========== TEACHERS ==========
+        document.getElementById('teacherForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Validierung
+            if (!validateForm('teacherForm')) {
+                showAlert('Bitte korrigiere die Eingaben!', 'error');
+                return;
+            }
+            
+            const teacher = {
+                name: document.getElementById('teacherName').value.trim(),
+                email: document.getElementById('teacherEmail').value.trim(),
+                subject: document.getElementById('teacherSubject').value.trim()
+            };
+            
+            try {
+                const res = await fetch(`${API_URL}/teachers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(teacher)
+                });
+                if (res.ok) {
+                    showAlert('Lehrer erfolgreich hinzugefügt!');
+                    document.getElementById('teacherForm').reset();
+                    clearValidationErrors('teacherForm');
+                    loadTeachers();
+                }
+            } catch (err) {
+                showAlert('Fehler beim Hinzufügen!', 'error');
+            }
+        });
+
+        async function loadTeachers() {
+            try {
+                const res = await fetch(`${API_URL}/teachers`);
+                allTeachers = await res.json();
+                paginationState.teachers.page = 1;
+                renderTeacherTable(allTeachers);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderTeacherTable(teachers, searchTerm = '') {
+            const { page, perPage } = paginationState.teachers;
+            const totalPages = Math.ceil(teachers.length / perPage);
+            const start = (page - 1) * perPage;
+            const end = start + perPage;
+            const paginatedTeachers = teachers.slice(start, end);
+            
+            const tbody = document.querySelector('#teacherTable tbody');
+            tbody.innerHTML = '';
+            
+            if (teachers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-message">Keine Lehrer gefunden</td></tr>';
+                renderPagination('teacher', 0, 0);
+                return;
+            }
+            
+            paginatedTeachers.forEach(t => {
+                const name = highlightText(t.name, searchTerm);
+                const email = highlightText(t.email, searchTerm);
+                const subject = highlightText(t.subject, searchTerm);
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${t.id}</td>
+                        <td>${name}</td>
+                        <td>${email}</td>
+                        <td>${subject}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-warning" onclick="editTeacher(${t.id}, '${t.name || ''}', '${t.email || ''}', '${t.subject || ''}')">✏️ Bearbeiten</button>
+                                <button class="btn-danger" onclick="openDeleteConfirm(${t.id}, '${t.name}', 'Teacher')">🗑️ Löschen</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            renderPagination('teacher', page, totalPages, teachers.length);
+        }
+
+        function editTeacher(id, name, email, subject) {
+            document.getElementById('editTeacherName').value = name;
+            document.getElementById('editTeacherEmail').value = email || '';
+            document.getElementById('editTeacherSubject').value = subject || '';
+            document.getElementById('editTeacherModal').classList.add('active');
+            
+            // Speichere die ID für das Form-Submit
+            document.getElementById('editTeacherForm').onsubmit = async (e) => {
+                e.preventDefault();
+                const updated = {
+                    name: document.getElementById('editTeacherName').value,
+                    email: document.getElementById('editTeacherEmail').value,
+                    subject: document.getElementById('editTeacherSubject').value
+                };
+                
+                try {
+                    await fetch(`${API_URL}/teachers/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(updated)
+                    });
+                    showAlert('Lehrer aktualisiert!');
+                    closeEditModal('Teacher');
+                    loadTeachers();
+                } catch (err) {
+                    showAlert('Fehler beim Aktualisieren!', 'error');
+                }
+            };
+        }
+
+        // deleteTeacher entfernt - nutze openDeleteConfirm stattdessen
+
+        // ========== STAFF ==========
+        document.getElementById('staffForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Validierung
+            if (!validateForm('staffForm')) {
+                showAlert('Bitte korrigiere die Eingaben!', 'error');
+                return;
+            }
+            
+            const staff = {
+                name: document.getElementById('staffName').value.trim(),
+                email: document.getElementById('staffEmail').value.trim(),
+                role: document.getElementById('staffRole').value.trim()
+            };
+            
+            try {
+                const res = await fetch(`${API_URL}/staff`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(staff)
+                });
+                if (res.ok) {
+                    showAlert('Personal erfolgreich hinzugefügt!');
+                    document.getElementById('staffForm').reset();
+                    clearValidationErrors('staffForm');
+                    loadStaff();
+                }
+            } catch (err) {
+                showAlert('Fehler beim Hinzufügen!', 'error');
+            }
+        });
+
+        async function loadStaff() {
+            try {
+                const res = await fetch(`${API_URL}/staff`);
+                allStaff = await res.json();
+                paginationState.staff.page = 1;
+                renderStaffTable(allStaff);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderStaffTable(staff, searchTerm = '') {
+            const { page, perPage } = paginationState.staff;
+            const totalPages = Math.ceil(staff.length / perPage);
+            const start = (page - 1) * perPage;
+            const end = start + perPage;
+            const paginatedStaff = staff.slice(start, end);
+            
+            const tbody = document.querySelector('#staffTable tbody');
+            tbody.innerHTML = '';
+            
+            if (staff.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-message">Kein Personal gefunden</td></tr>';
+                renderPagination('staff', 0, 0);
+                return;
+            }
+            
+            paginatedStaff.forEach(s => {
+                const name = highlightText(s.name, searchTerm);
+                const email = highlightText(s.email, searchTerm);
+                const role = highlightText(s.role, searchTerm);
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${s.id}</td>
+                        <td>${name}</td>
+                        <td>${email}</td>
+                        <td>${role}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-warning" onclick="editStaff(${s.id}, '${s.name || ''}', '${s.email || ''}', '${s.role || ''}')">✏️ Bearbeiten</button>
+                                <button class="btn-danger" onclick="openDeleteConfirm(${s.id}, '${s.name}', 'Staff')">🗑️ Löschen</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            renderPagination('staff', page, totalPages, staff.length);
+        }
+
+        function editStaff(id, name, email, role) {
+            document.getElementById('editStaffName').value = name;
+            document.getElementById('editStaffEmail').value = email || '';
+            document.getElementById('editStaffRole').value = role || '';
+            document.getElementById('editStaffModal').classList.add('active');
+            
+            // Speichere die ID für das Form-Submit
+            document.getElementById('editStaffForm').onsubmit = async (e) => {
+                e.preventDefault();
+                const updated = {
+                    name: document.getElementById('editStaffName').value,
+                    email: document.getElementById('editStaffEmail').value,
+                    role: document.getElementById('editStaffRole').value
+                };
+                
+                try {
+                    await fetch(`${API_URL}/staff/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(updated)
+                    });
+                    showAlert('Personal aktualisiert!');
+                    closeEditModal('Staff');
+                    loadStaff();
+                } catch (err) {
+                    showAlert('Fehler beim Aktualisieren!', 'error');
+                }
+            };
+        }
+
+        // deleteStaff entfernt - nutze openDeleteConfirm stattdessen
+
+        // ========== DASHBOARD ==========
+        async function loadDashboard() {
+            try {
+                const [students, teachers, staff] = await Promise.all([
+                    fetch(`${API_URL}/students`).then(r => r.json()),
+                    fetch(`${API_URL}/teachers`).then(r => r.json()),
+                    fetch(`${API_URL}/staff`).then(r => r.json())
+                ]);
+                
+                document.getElementById('studentCount').textContent = students.length;
+                document.getElementById('teacherCount').textContent = teachers.length;
+                document.getElementById('staffCount').textContent = staff.length;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // ========== PAGINATION ==========
+        function renderPagination(type, currentPage, totalPages, totalItems = 0) {
+            const container = document.getElementById(`${type}Pagination`);
+            if (!container) return;
+            
+            if (totalPages <= 1) {
+                container.innerHTML = totalItems > 0 ? `<span class="page-info">${totalItems} Einträge</span>` : '';
+                return;
+            }
+            
+            let html = `<button onclick="goToPage('${type}', 1)" ${currentPage === 1 ? 'disabled' : ''}>⏮️</button>`;
+            html += `<button onclick="goToPage('${type}', ${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>◀️</button>`;
+            
+            // Seitenzahlen
+            const maxButtons = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+            let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+            
+            if (endPage - startPage + 1 < maxButtons) {
+                startPage = Math.max(1, endPage - maxButtons + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button onclick="goToPage('${type}', ${i})" class="${i === currentPage ? 'active' : ''}">${i}</button>`;
+            }
+            
+            html += `<button onclick="goToPage('${type}', ${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>▶️</button>`;
+            html += `<button onclick="goToPage('${type}', ${totalPages})" ${currentPage === totalPages ? 'disabled' : ''}>⏭️</button>`;
+            html += `<span class="page-info">Seite ${currentPage} von ${totalPages} (${totalItems} Einträge)</span>`;
+            
+            container.innerHTML = html;
+        }
+
+        function goToPage(type, page) {
+            if (type === 'student') {
+                paginationState.students.page = page;
+                const searchTerm = document.getElementById('studentSearch').value.toLowerCase();
+                const filtered = searchTerm ? allStudents.filter(s => 
+                    s.name.toLowerCase().includes(searchTerm) ||
+                    (s.email && s.email.toLowerCase().includes(searchTerm)) ||
+                    (s.klasse && s.klasse.toLowerCase().includes(searchTerm))
+                ) : allStudents;
+                renderStudentTable(filtered, searchTerm);
+            } else if (type === 'teacher') {
+                paginationState.teachers.page = page;
+                const searchTerm = document.getElementById('teacherSearch').value.toLowerCase();
+                const filtered = searchTerm ? allTeachers.filter(t => 
+                    t.name.toLowerCase().includes(searchTerm) ||
+                    (t.email && t.email.toLowerCase().includes(searchTerm)) ||
+                    (t.subject && t.subject.toLowerCase().includes(searchTerm))
+                ) : allTeachers;
+                renderTeacherTable(filtered, searchTerm);
+            } else if (type === 'staff') {
+                paginationState.staff.page = page;
+                const searchTerm = document.getElementById('staffSearch').value.toLowerCase();
+                const filtered = searchTerm ? allStaff.filter(s => 
+                    s.name.toLowerCase().includes(searchTerm) ||
+                    (s.email && s.email.toLowerCase().includes(searchTerm)) ||
+                    (s.role && s.role.toLowerCase().includes(searchTerm))
+                ) : allStaff;
+                renderStaffTable(filtered, searchTerm);
+            }
+        }
+
+        function changePerPage(type) {
+            const select = document.getElementById(`${type === 'staff' ? 'staff' : type.slice(0, -1)}PerPage`);
+            const perPage = parseInt(select.value);
+            
+            if (type === 'students') {
+                paginationState.students.perPage = perPage;
+                paginationState.students.page = 1;
+                renderStudentTable(allStudents);
+            } else if (type === 'teachers') {
+                paginationState.teachers.perPage = perPage;
+                paginationState.teachers.page = 1;
+                renderTeacherTable(allTeachers);
+            } else if (type === 'staff') {
+                paginationState.staff.perPage = perPage;
+                paginationState.staff.page = 1;
+                renderStaffTable(allStaff);
+            }
+        }
+
+        // Initial Load - prüfe Authentifizierung
+        checkAuth();
+    </script>
+</body>
+</html>

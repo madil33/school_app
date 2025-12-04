@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>School App REST Frontend</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2em; }
+        h2 { margin-top: 2em; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 2em; }
+        th, td { border: 1px solid #ccc; padding: 0.5em; }
+        input, button { margin: 0.2em; }
+    </style>
+</head>
+<body>
+    <h1>School App REST Frontend</h1>
+    <div id="students">
+        <h2>Students</h2>
+        <form id="studentForm">
+            <input type="text" id="studentName" placeholder="Name" required>
+            <input type="email" id="studentEmail" placeholder="Email" required>
+            <input type="text" id="studentKlasse" placeholder="Klasse" required>
+            <button type="submit">Add Student</button>
+        </form>
+        <table id="studentTable">
+            <thead>
+                <tr><th>ID</th><th>Name</th><th>Email</th><th>Klasse</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    <script>
+    async function loadStudents() {
+        const res = await fetch('http://localhost:8080/students');
+        const students = await res.json();
+        const tbody = document.querySelector('#studentTable tbody');
+        tbody.innerHTML = '';
+        students.forEach(s => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${s.id}</td><td>${s.name}</td><td>${s.email}</td><td>${s.klasse}</td><td><button onclick="deleteStudent(${s.id})">Delete</button></td>`;
+            tbody.appendChild(tr);
+        });
+    }
+    async function deleteStudent(id) {
+        await fetch(`http://localhost:8080/students/${id}`, { method: 'DELETE' });
+        loadStudents();
+    }
+    document.getElementById('studentForm').onsubmit = async function(e) {
+        e.preventDefault();
+        const name = document.getElementById('studentName').value;
+        const email = document.getElementById('studentEmail').value;
+        const klasse = document.getElementById('studentKlasse').value;
+        await fetch('http://localhost:8080/students', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, klasse })
+        });
+        loadStudents();
+        this.reset();
+    };
+    loadStudents();
+    </script>
+</body>
+</html>
