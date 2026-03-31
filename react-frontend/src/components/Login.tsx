@@ -12,22 +12,37 @@ const Login: React.FC = () => {
   const { login } = useAuth();
   const toast = useRef<Toast>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    setTimeout(() => {
-      const success = login(username, password);
+    try {
+      const success = await login(username, password);
       if (!success) {
         toast.current?.show({
           severity: 'error',
           summary: 'Fehler',
-          detail: 'Ungültiger Benutzername oder Passwort',
+          detail: 'Ungueltiger Benutzername oder Passwort',
           life: 3000,
         });
+      } else {
+        toast.current?.show({
+          severity: 'success',
+          summary: 'Erfolg',
+          detail: 'Sie haben sich erfolgreich angemeldet',
+          life: 2000,
+        });
       }
+    } catch (error) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Fehler',
+        detail: 'Anmeldung fehlgeschlagen',
+        life: 3000,
+      });
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
   return (

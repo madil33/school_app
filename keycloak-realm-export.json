@@ -1,0 +1,155 @@
+{
+  "realm": "school-realm",
+  "displayName": "School App Realm",
+  "displayNameHtml": "<h1>School App - Keycloak IAM</h1>",
+  "enabled": true,
+  "accessTokenLifespan": 86400,
+  "accessTokenLifespanForImplicitFlow": 86400,
+  "actionTokenGeneratedByAdminLifespan": 43200,
+  "actionTokenGeneratedByUserLifespan": 300,
+  "defaultRoles": ["default-roles-school-realm"],
+  "roles": {
+    "realm": [
+      {
+        "name": "admin",
+        "description": "Administrator Role - Vollzugriff",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "user",
+        "description": "User Role - Normaler Benutzer",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "teacher",
+        "description": "Teacher Role - Lehrer",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "student",
+        "description": "Student Role - Student",
+        "composite": false,
+        "clientRole": false
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "admin",
+      "firstName": "Admin",
+      "lastName": "User",
+      "email": "admin@school.local",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["admin", "default-roles-school-realm"],
+      "attributes": {
+        "description": "System Administrator"
+      }
+    },
+    {
+      "username": "testuser",
+      "firstName": "Test",
+      "lastName": "Benutzer",
+      "email": "testuser@school.local",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "user123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["user", "default-roles-school-realm"],
+      "attributes": {
+        "description": "Test User Account"
+      }
+    },
+    {
+      "username": "teacher",
+      "firstName": "Max",
+      "lastName": "Müller",
+      "email": "teacher@school.local",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "teacher123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["teacher", "user", "default-roles-school-realm"],
+      "attributes": {
+        "description": "Lehrer Konto"
+      }
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "school-app",
+      "name": "School App Backend",
+      "description": "Backend API für School App",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "secret",
+      "redirectUris": [
+        "http://localhost:8082/*",
+        "http://localhost:8082/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:8082",
+        "http://localhost:3001",
+        "http://localhost:3000"
+      ],
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "attributes": {
+        "access.token.lifespan": "86400"
+      },
+      "fullScopeAllowed": true
+    },
+    {
+      "clientId": "school-app-frontend",
+      "name": "School App Frontend",
+      "description": "Frontend React App für School App",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "secret",
+      "redirectUris": [
+        "http://localhost:3000/*",
+        "http://localhost:3000/callback",
+        "http://localhost:3001/*",
+        "http://localhost:3001/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:3000",
+        "http://localhost:3001",
+        "http://localhost:8082"
+      ],
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "attributes": {
+        "access.token.lifespan": "86400",
+        "pkce.code.challenge.method": "S256"
+      },
+      "fullScopeAllowed": true
+    }
+  ]
+}

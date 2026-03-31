@@ -25,11 +25,13 @@ export interface User {
   username: string;
   role: 'admin' | 'user';
   loginTime: string;
+  token?: string;
 }
 
 export interface AuthContextType {
   user: User | null;
-  login: (username: string, password: string) => boolean;
+  login: (username: string, password: string) => Promise<boolean>;
   logout: () => void;
   isAdmin: () => boolean;
+  getToken: () => string | null;
 }

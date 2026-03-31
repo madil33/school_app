@@ -15,6 +15,13 @@ public class TeacherService {
     public List<Teacher> listAll() {
         return em.createQuery("from Teacher", Teacher.class).getResultList();
     }
+    
+    /**
+     * Findet einen Lehrer anhand der ID.
+     */
+    public Teacher findById(Long id) {
+        return em.find(Teacher.class, id);
+    }
 
     @Transactional
     public Teacher add(Teacher teacher) {

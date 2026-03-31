@@ -15,6 +15,15 @@ public class StudentService {
     public List<Student> listAll() {
         return em.createQuery("from Student", Student.class).getResultList();
     }
+    
+    /**
+     * Findet einen Studenten anhand der ID.
+     * @param id Die ID des Studenten
+     * @return Der Student oder null wenn nicht gefunden
+     */
+    public Student findById(Long id) {
+        return em.find(Student.class, id);
+    }
 
     @Transactional
     public Student add(Student student) {

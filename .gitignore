@@ -26,8 +26,11 @@ logs/
 .DS_Store
 Thumbs.db
 
-# Environment
+# Environment (WICHTIG: Niemals Passwörter committen!)
 .env
+.env.local
+.env.*.local
+*.secrets
 .env.local
 .env.*.local
 

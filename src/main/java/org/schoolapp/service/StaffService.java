@@ -15,6 +15,13 @@ public class StaffService {
     public List<Staff> listAll() {
         return em.createQuery("from Staff", Staff.class).getResultList();
     }
+    
+    /**
+     * Findet Personal anhand der ID.
+     */
+    public Staff findById(Long id) {
+        return em.find(Staff.class, id);
+    }
 
     @Transactional
     public Staff add(Staff staff) {

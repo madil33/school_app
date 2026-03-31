@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Silent Check SSO - Keycloak Token Refresh</title>
+  </head>
+  <body>
+    <script>
+      /**
+       * Silent Check SSO - wird von Keycloak genutzt um Token zu refreshen
+       * ohne den Benutzer zu unterbrechen.
+       * 
+       * Diese Datei wird vom Keycloak JS Adapter aufgerufen,
+       * wenn ein Token-Refresh erforderlich ist (silentCheckSsoRedirectUri).
+       */
+      
+      console.log('Silent Check SSO - Parent frame Kommunikation läuft...');
+      
+      // Prüfe ob Parent Frame diese Session kennt
+      // Dies wird vom Keycloak Adapter verwaltet
+      parent.postMessage(
+        { type: 'keycloak_check_sso' },
+        window.location.origin
+      );
+      
+      // Timeout nach 5 Sekunden
+      setTimeout(() => {
+        console.log('Silent Check SSO - Timeout, Seite wird geschlossen');
+        window.close();
+      }, 5000);
+    </script>
+  </body>
+</html>

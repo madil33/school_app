@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School App - Student Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-edit {
+            background: #3498db;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-edit:hover {
+            background: #2980b9;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table thead {
+            background: #f8f9fa;
+        }
+
+        table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+        }
+
+        table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            color: #666;
+        }
+
+        table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-graduation-cap"></i> School Management System</h1>
+            <p>Verwalten Sie Studenten mit CRUD-Operationen über REST API</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Student Form Card -->
+            <div class="card">
+                <h2><i class="fas fa-user-plus"></i> Student Formular</h2>
+
+                <div class="alert alert-success" id="successMsg"></div>
+                <div class="alert alert-error" id="errorMsg"></div>
+
+                <form id="studentForm">
+                    <input type="hidden" id="studentId">
+
+                    <div class="form-group">
+                        <label for="name">Name *</label>
+                        <input type="text" id="name" placeholder="z.B. Max Mustermann" required>
+                        <div class="error-message" id="nameError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">E-Mail *</label>
+                        <input type="email" id="email" placeholder="z.B. max@example.com" required>
+                        <div class="error-message" id="emailError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="klasse">Klasse *</label>
+                        <select id="klasse" required>
+                            <option value="">-- Klasse auswählen --</option>
+                            <option value="10A">10A</option>
+                            <option value="10B">10B</option>
+                            <option value="11A">11A</option>
+                            <option value="11B">11B</option>
+                            <option value="12A">12A</option>
+                        </select>
+                        <div class="error-message" id="klasseError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="matrikelnummer">Matrikelnummer</label>
+                        <input type="text" id="matrikelnummer" placeholder="z.B. MAT001">
+                        <div class="error-message" id="matrikelError"></div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn-primary" id="submitBtn">
+                            <i class="fas fa-save"></i> Speichern
+                        </button>
+                        <button type="reset" class="btn-secondary" id="resetBtn">
+                            <i class="fas fa-redo"></i> Zurücksetzen
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Student List Card -->
+            <div class="card">
+                <h2><i class="fas fa-list"></i> Student Liste</h2>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Daten werden geladen...</p>
+                </div>
+
+                <div class="table-container" id="tableContainer">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>E-Mail</th>
+                                <th>Klasse</th>
+                                <th>Matrrikalummer</th>
+                                <th>Aktion</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-inbox"></i>
+                    <p>Keine Studenten vorhanden. Erstellen Sie den ersten Studenten!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8082/students';
+
+        // ═══════════════════════════════════════════════════════════
+        // HELPER FUNCTIONS
+        // ═══════════════════════════════════════════════════════════
+
+        function showAlert(type, message) {
+            const alertId = type === 'success' ? 'successMsg' : 'errorMsg';
+            const alertEl = document.getElementById(alertId);
+            alertEl.textContent = message;
+            alertEl.classList.add('show');
+            setTimeout(() => alertEl.classList.remove('show'), 5000);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('show', show);
+            document.getElementById('tableContainer').style.display = show ? 'none' : 'block';
+        }
+
+        function clearForm() {
+            document.getElementById('studentForm').reset();
+            document.getElementById('studentId').value = '';
+            document.getElementById('submitBtn').innerHTML = '<i class="fas fa-save"></i> Speichern';
+            clearErrors();
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+        }
+
+        function resetEmptyState() {
+            const tbody = document.getElementById('studentTableBody');
+            const emptyState = document.getElementById('emptyState');
+            if (tbody.children.length === 0) {
+                emptyState.style.display = 'block';
+                document.getElementById('tableContainer').style.display = 'none';
+            } else {
+                emptyState.style.display = 'none';
+                document.getElementById('tableContainer').style.display = 'block';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // API CALLS (REST)
+        // ═══════════════════════════════════════════════════════════
+
+        async function loadStudents() {
+            showLoading(true);
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Fehler beim Laden der Studenten');
+                const students = await response.json();
+                renderStudents(students);
+                resetEmptyState();
+            } catch (error) {
+                showAlert('error', 'Fehler: ' + error.message);
+                console.error(error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function saveStudent(dto) {
+            clearErrors();
+            try {
+                const method = dto.id ? 'PUT' : 'POST';
+                const url = dto.id ? `${API_URL}/${dto.id}` : API_URL;
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dto)
+                });
+
+                if (!response.ok) {
+                    if (response.status === 400) {
+                        const errors = await response.json();
+                        displayFieldErrors(errors);
+                    } else {
+                        const errorData = await response.json();
+                        throw new Error(errorData.message || 'Fehler beim Speichern');
+                    }
+                    return;
+                }
+
+                const saved = await response.json();
+                showAlert('success', dto.id ? 'Student aktualisiert!' : 'Student erstellt!');
+                clearForm();
+                loadStudents();
+            } catch (error) {
+                showAlert('error', 'Fehler: ' + error.message);
+                console.error(error);
+            }
+        }
+
+        async function deleteStudent(id) {
+            if (!confirm('Möchten Sie diesen Student wirklich löschen?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                if (!response.ok) throw new Error('Fehler beim Löschen');
+                showAlert('success', 'Student gelöscht!');
+                loadStudents();
+            } catch (error) {
+                showAlert('error', 'Fehler: ' + error.message);
+            }
+        }
+
+        async function editStudent(id) {
+            try {
+                const response = await fetch(`${API_URL}/${id}`);
+                if (!response.ok) throw new Error('Student nicht gefunden');
+                const student = await response.json();
+
+                // Form mit Daten füllen
+                document.getElementById('studentId').value = student.id;
+                document.getElementById('name').value = student.name;
+                document.getElementById('email').value = student.email;
+                document.getElementById('klasse').value = student.klasse;
+                document.getElementById('matrikelnummer').value = student.matrikelnummer || '';
+
+                // Button-Text ändern
+                document.getElementById('submitBtn').innerHTML = '<i class="fas fa-edit"></i> Aktualisieren';
+
+                // Zu Form scrollen
+                document.querySelector('.card').scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                showAlert('error', 'Fehler: ' + error.message);
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // RENDERING
+        // ═══════════════════════════════════════════════════════════
+
+        function renderStudents(students) {
+            const tbody = document.getElementById('studentTableBody');
+            tbody.innerHTML = '';
+
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.email}</td>
+                    <td><span style="background:#eee; padding:4px 8px; border-radius:4px;">${student.klasse}</span></td>
+                    <td>${student.matrikelnummer || '-'}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-edit" onclick="editStudent(${student.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-danger" onclick="deleteStudent(${student.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function displayFieldErrors(errors) {
+            for (const [field, message] of Object.entries(errors)) {
+                const errorEl = document.getElementById(`${field}Error`);
+                if (errorEl) errorEl.textContent = message;
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // EVENT LISTENERS
+        // ═══════════════════════════════════════════════════════════
+
+        document.getElementById('studentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const dto = {
+                id: document.getElementById('studentId').value || null,
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                klasse: document.getElementById('klasse').value,
+                matrikelnummer: document.getElementById('matrikelnummer').value
+            };
+
+            if (dto.id) dto.id = parseInt(dto.id);
+
+            saveStudent(dto);
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', clearForm);
+
+        // ═══════════════════════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════════════════════
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStudents();
+            // Auto-reload alle 30 Sekunden
+            setInterval(loadStudents, 30000);
+        });
+    </script>
+</body>
+</html>
